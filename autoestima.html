@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Evaluación de Autoestima - Rosenberg</title>
+  <style>
+    :root{
+      --bg:#f5f2f8;
+      --card:#ffffff;
+      --ink:#1f1f1f;
+      --muted:#4b4b4b;
+      --primary:#8e24aa;
+      --primary2:#6a1b9a;
+      --lav:#f3e5f5;
+      --lav2:#ede7f6;
+      --radius:14px;
+      --shadow:0 10px 24px rgba(0,0,0,.10);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: Arial, sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+      padding: clamp(16px, 3vw, 40px);
+    }
+    .container{
+      width: min(980px, 100%);
+      margin: 0 auto;
+      background: var(--card);
+      padding: clamp(16px, 3vw, 28px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    h2{
+      margin: 0 0 10px;
+      color: var(--primary2);
+      font-size: clamp(20px, 2.6vw, 28px);
+      line-height: 1.2;
+    }
+    .info{
+      background: var(--lav);
+      padding: clamp(12px, 2.4vw, 16px);
+      border-radius: 12px;
+      margin: 14px 0 22px;
+      font-size: clamp(14px, 2.1vw, 16px);
+    }
+    .muted{ color: var(--muted); font-weight: 400; }
+
+    /* 2 columnas en escritorio, 1 en móvil */
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 820px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .question{
+      padding: clamp(10px, 2.2vw, 14px);
+      border-radius: 12px;
+      border: 1px solid rgba(0,0,0,.06);
+      background: rgba(255,255,255,.65);
+    }
+
+    .meta{
+      display:flex;
+      justify-content:space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      color: var(--primary2);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .2px;
+    }
+
+    .q-title{
+      margin: 0 0 10px;
+      font-size: clamp(15px, 2.2vw, 16px);
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .scale-row{
+      display:flex;
+      justify-content:space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    /* Opciones 1-4 (pills) */
+    .options{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 520px){
+      .options{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .pill{
+      position: relative;
+      display: block;
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid rgba(0,0,0,.12);
+      background: #fff;
+      padding: 10px 0;
+      cursor: pointer;
+      text-align: center;
+      user-select: none;
+      font-weight: 800;
+      transition: transform .05s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .pill input{
+      position:absolute;
+      opacity:0;
+      pointer-events:none;
+    }
+    .pill:active{ transform: scale(.99); }
+    .pill:has(input:checked){
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(142,36,170,.18);
+    }
+    .pill:has(input:focus-visible){
+      outline: 3px solid rgba(106,27,154,.35);
+      outline-offset: 2px;
+    }
+
+    .row{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    button{
+      appearance: none;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      padding: 12px 16px;
+      font-weight: 800;
+      font-size: 15px;
+      flex: 1 1 240px;
+    }
+    .primary{ background: var(--primary); color: #fff; }
+    .primary:hover{ background: var(--primary2); }
+    .secondary{ background: var(--lav2); color: #4a148c; }
+    .secondary:hover{ filter: brightness(.97); }
+    .danger{ background:#ffe8ee; color:#8b0030; }
+    .danger:hover{ filter: brightness(.97); }
+
+    .result{
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(142,36,170,.06);
+      font-weight: 800;
+      line-height: 1.4;
+      font-size: clamp(14px, 2.2vw, 16px);
+      display:none;
+    }
+    #ultimoResultado{
+      margin-top: 10px;
+      font-size: clamp(13px, 2.1vw, 15px);
+      color: var(--muted);
+    }
+
+    .section{
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0,0,0,.06);
+      background: rgba(255,255,255,.70);
+      margin-top: 12px;
+    }
+    .section h3{
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--primary2);
+    }
+    .reco{
+      margin: 10px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.45;
+      font-weight: 650;
+    }
+    .tag{
+      display:inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 12px;
+      background: rgba(142,36,170,.12);
+      color: var(--primary2);
+      margin-top: 10px;
+    }
+
+    /* Gráficos */
+    .charts{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (max-width: 820px){
+      .charts{ grid-template-columns: 1fr; }
+    }
+    canvas{
+      width: 100%;
+      height: auto;
+      display:block;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid rgba(0,0,0,.08);
+    }
+
+    /* Header custom */
+    .fila-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      width: 100%;
+    }
+    .app-title {
+      font-size: 2rem;
+      font-weight: bold;
+      margin: 0;
+      text-decoration: underline;
+    }
+    .btn-volver {
+      display: inline-flex;
+      align-items: center;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      border-radius: 8px;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      transition: transform 0.15s ease;
+    }
+    .btn-volver .txt {
+      background: #9900cc;
+      color: white;
+      padding: 10px 16px;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    .btn-volver:hover { transform: scale(1.03); }
+    .btn-volver:active { transform: scale(0.97); }
+    .derecha { margin-left: auto; }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2></h2>
+    <header class="app-header">
+      <div class="fila-header">
+        <div class="app-title">Evaluación de Autoestima (Rosenberg)</div>
+        <div class="derecha">
+          <button class="btn-volver" onclick="history.back()">
+            <span class="txt">VOLVER</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="info">
+      <p class="muted" style="margin:0;">
+        <strong>Instrucción:</strong> Indica hasta qué punto estás de acuerdo o en desacuerdo con cada afirmación.
+        No hay respuestas “buenas” o “malas”; responde según cómo te sientes.
+        <br><br>
+        Escala <strong>1–4</strong>: <strong>1</strong> Muy en desacuerdo · <strong>2</strong> En desacuerdo ·
+        <strong>3</strong> De acuerdo · <strong>4</strong> Muy de acuerdo.
+      </p>
+    </div>
+
+    <form id="rosenbergForm">
+      <div class="grid">
+        <!-- 1 -->
+        <div class="question">
+          <div class="meta"><span>PREGUNTA 1 DE 10</span></div>
+          <p class="q-title">En general, estoy satisfecho/a conmigo mismo/a.</p>
+          <div class="scale-row"><span>Muy en desacuerdo</span><span>Muy de acuerdo</span></div>
+          <div class="options">
+            <label class="pill"><input type="radio" name="q1" value="1">1</label>
+            <label class="pill"><input type="radio" name="q1" value="2">2</label>
+            <label class="pill"><input type="radio" name="q1" value="3">3</label>
+            <label class="pill"><input type="radio" name="q1" value="4">4</label>
+          </div>
+        </div>
+
+        <!-- 2 (invertida) -->
+        <div class="question">
+          <div class="meta"><span>PREGUNTA 2 DE 10</span></div>
+          <p class="q-title">A veces pienso que no soy bueno/a en nada.</p>
+          <div class="scale-row"><span>Muy en desacuerdo</span><span>Muy de acuerdo</span></div>
+          <div class="options">
+            <label class="pill"><input type="radio" name="q2" value="1">1</label>
+            <label class="pill"><input type="radio" name="q2" value="2">2</label>
+            <label class="pill"><input type="radio" name="q2" value="3">3</label>
+            <label class="pill"><input type="radio" name="q2" value="4">4</label>
+          </div>
+        </div>
+
+        <!-- 3 -->
+        <div class="question">
+          <div class="meta"><span>PREGUNTA 3 DE 10</span></div>
+          <p class="q-title">Creo que tengo varias cualidades positivas.</p>
+          <div class="scale-row"><span>Muy en desacuerdo</span><span>Muy de acuerdo</span></div>
+          <div class="options">
+            <label class="pill"><input type="radio" name="q3" value="1">1</label>
+            <label class="pill"><input type="radio" name="q3" value="2">2</label>
+            <label class="pill"><input type="radio" name="q3" value="3">3</label>
+            <label class="pill"><input type="radio" name="q3" value="4">4</label>
+          </div>
+        </div>
+
+        <!-- 4 -->
+        <div class="question">
+          <div class="meta"><span>PREGUNTA 4 DE 10</span></div>
+          <p class="q-title">Soy capaz de hacer las cosas tan bien como la mayoría de personas.</p>
+          <div class="scale-row"><span>Muy en desacuerdo</span><span>Muy de acuerdo</span></div>
+          <div class="options">
+            <label class="pill"><input type="radio" name="q4" value="1">1</label>
+            <label class="pill"><input type="radio" name="q4" value="2">2</label>
+            <label class="pill"><input type="radio" name="q4" value="3">3</label>
+            <label class="pill"><input type="radio" name="q4" value="4">4</label>
+          </div>
+        </div>
+
+        <!-- 5 (invertida) -->
+        <div class="question">
+          <div class="meta"><span>PREGUNTA 5 DE 10</span></div>
+          <p class="q-title">No tengo mucho de lo que estar orgulloso/a.</p>
+          <div class="scale-row"><span>Muy en desacuerdo</span><span>Muy de acuerdo</span></div>
+          <div class="options">
+            <label class="pill"><input type="radio" name="q5" value="1">1</label>
+            <label class="pill"><input type="radio" name="q5" value="2">2</label>
+            <label class="pill"><input type="radio" name="q5" value="3">3</label>
+            <label class="pill"><input type="radio" name="q5" value="4">4</label>
+          </div>
+        </div>
+
+        <!-- 6 (invertida) -->
+        <div class="question">
+          <div class="meta"><span>PREGUNTA 6 DE 10</span></div>
+          <p class="q-title">A veces me siento mal conmigo mismo/a.</p>
+          <div class="scale-row"><span>Muy en desacuerdo</span><span>Muy de acuerdo</span></div>
+          <div class="options">
+            <label class="pill"><input type="radio" name="q6" value="1">1</label>
+            <label class="pill"><input type="radio" name="q6" value="2">2</label>
+            <label class="pill"><input type="radio" name="q6" value="3">3</label>
+            <label class="pill"><input type="radio" name="q6" value="4">4</label>
+          </div>
+        </div>
+
+        <!-- 7 -->
+        <div class="question">
+          <div class="meta"><span>PREGUNTA 7 DE 10</span></div>
+          <p class="q-title">En general, estoy satisfecho/a con la forma en que me conduzco.</p>
+          <div class="scale-row"><span>Muy en desacuerdo</span><span>Muy de acuerdo</span></div>
+          <div class="options">
+            <label class="pill"><input type="radio" name="q7" value="1">1</label>
+            <label class="pill"><input type="radio" name="q7" value="2">2</label>
+            <label class="pill"><input type="radio" name="q7" value="3">3</label>
+            <label class="pill"><input type="radio" name="q7" value="4">4</label>
+          </div>
+        </div>
+
+        <!-- 8 (invertida) -->
+        <div class="question">
+          <div class="meta"><span>PREGUNTA 8 DE 10</span></div>
+          <p class="q-title">No creo que tenga mucha autoestima.</p>
+          <div class="scale-row"><span>Muy en desacuerdo</span><span>Muy de acuerdo</span></div>
+          <div class="options">
+            <label class="pill"><input type="radio" name="q8" value="1">1</label>
+            <label class="pill"><input type="radio" name="q8" value="2">2</label>
+            <label class="pill"><input type="radio" name="q8" value="3">3</label>
+            <label class="pill"><input type="radio" name="q8" value="4">4</label>
+          </div>
+        </div>
+
+        <!-- 9 (invertida) -->
+        <div class="question">
+          <div class="meta"><span>PREGUNTA 9 DE 10</span></div>
+          <p class="q-title">Hay bastantes cosas que no me gustan de mí mismo/a.</p>
+          <div class="scale-row"><span>Muy en desacuerdo</span><span>Muy de acuerdo</span></div>
+          <div class="options">
+            <label class="pill"><input type="radio" name="q9" value="1">1</label>
+            <label class="pill"><input type="radio" name="q9" value="2">2</label>
+            <label class="pill"><input type="radio" name="q9" value="3">3</label>
+            <label class="pill"><input type="radio" name="q9" value="4">4</label>
+          </div>
+        </div>
+
+        <!-- 10 (invertida en muchas versiones, pero tú la dejaste positiva; la mantenemos como tú la pusiste) -->
+        <div class="question">
+          <div class="meta"><span>PREGUNTA 10 DE 10</span></div>
+          <p class="q-title">A veces me siento inútil.</p>
+          <div class="scale-row"><span>Muy en desacuerdo</span><span>Muy de acuerdo</span></div>
+          <div class="options">
+            <label class="pill"><input type="radio" name="q10" value="1">1</label>
+            <label class="pill"><input type="radio" name="q10" value="2">2</label>
+            <label class="pill"><input type="radio" name="q10" value="3">3</label>
+            <label class="pill"><input type="radio" name="q10" value="4">4</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button type="button" class="primary" id="btnGuardar">Guardar respuestas</button>
+        <button type="button" class="secondary" id="btnBorrar">Borrar resultado guardado</button>
+        <button type="button" class="danger" id="btnBorrarHistorial">Borrar historial</button>
+      </div>
+    </form>
+
+    <div class="result" id="resultado"></div>
+    <div id="ultimoResultado"></div>
+
+    <!-- Resumen + Gráficos -->
+    <div class="section" id="panelResumen" style="display:none;">
+      <h3>Resumen y recomendaciones</h3>
+      <div class="tag" id="tagResumen" style="display:none;"></div>
+      <ul class="reco" id="listaReco"></ul>
+
+      <div class="charts">
+        <div class="section" style="margin:0;">
+          <h3 style="margin:0 0 8px;">Puntuación total (0–40)</h3>
+          <canvas id="donut" width="520" height="360"></canvas>
+        </div>
+        <div class="section" style="margin:0;">
+          <h3 style="margin:0 0 8px;">Evolución (historial)</h3>
+          <canvas id="line" width="520" height="360"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = "rosenberg_resultado";
+    const HISTORY_KEY = "rosenberg_historial";
+    const REVERSE_ITEMS = new Set([2, 5, 6, 8, 9]); // según tu definición
+
+    function invertir1a4(v){ return 5 - v; } // 1↔4, 2↔3
+
+    function interpretar(total){
+      if (total < 15) return "Autoestima baja (orientativo)";
+      if (total <= 25) return "Autoestima dentro de lo normal (orientativo)";
+      return "Autoestima alta (orientativo)";
+    }
+
+    function recomendacionesPorNivel(total){
+      const nivel = interpretar(total);
+
+      if (nivel.startsWith("Autoestima baja")) return [
+        "Empieza con una meta pequeña diaria (5–10 min) y reconoce el avance, no la perfección.",
+        "Registra 3 cosas que hiciste bien hoy (aunque sean pequeñas).",
+        "Cambia “me salió mal” por “estoy aprendiendo” (lenguaje de crecimiento).",
+        "Evita compararte: compárate contigo (progreso semanal).",
+        "Si estas sensaciones son intensas o persistentes, busca orientación profesional."
+      ];
+
+      if (nivel.includes("normal")) return [
+        "Mantén hábitos protectores: sueño regular, pausas y actividad física suave.",
+        "Refuerza fortalezas: escribe 2 cualidades tuyas y cómo las usas en tu vida diaria.",
+        "Practica autocompasión: habla contigo como hablarías con un amigo.",
+        "Cuando aparezca la duda, divide la tarea en pasos pequeños y empieza por el primero."
+      ];
+
+      return [
+        "Buen nivel: conserva tus rutinas y relaciones que te fortalecen.",
+        "Sigue practicando gratitud y autoconocimiento (¿qué te funciona cuando hay presión?).",
+        "Comparte apoyo: ayudar a otros también refuerza tu autoconfianza (sin sobrecargarte).",
+        "Asegura equilibrio: descanso + actividad + tiempo personal."
+      ];
+    }
+
+    function leerRespuestas(){
+      let total = 0;
+      const respuestas = {};
+      const respuestasPuntuadas = {};
+
+      for (let i = 1; i <= 10; i++){
+        const checked = document.querySelector(`input[name="q${i}"]:checked`);
+        if (!checked) return null;
+
+        const raw = Number(checked.value);
+        const scored = REVERSE_ITEMS.has(i) ? invertir1a4(raw) : raw;
+
+        respuestas[`q${i}`] = raw;
+        respuestasPuntuadas[`q${i}`] = scored;
+        total += scored;
+      }
+
+      return { total, respuestas, respuestasPuntuadas };
+    }
+
+    function renderResultado(data){
+      const box = document.getElementById("resultado");
+      box.style.display = "block";
+      box.innerHTML =
+        `Puntuación total: ${data.puntuacion} / 40<br>` +
+        `Interpretación: ${data.interpretacion}<br>` +
+        `Fecha: ${data.fecha}`;
+    }
+
+    function renderUltimo(data){
+      document.getElementById("ultimoResultado").innerHTML =
+        `<div class="muted" style="margin-top:10px;"><strong>Último resultado guardado:</strong> ` +
+        `${data.puntuacion}/40 (${data.interpretacion}) · ${data.fecha}</div>`;
+    }
+
+    function resetUI(){
+      document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+
+      const box = document.getElementById("resultado");
+      box.style.display = "none";
+      box.textContent = "";
+
+      document.getElementById("ultimoResultado").textContent = "";
+
+      document.getElementById("panelResumen").style.display = "none";
+      document.getElementById("listaReco").innerHTML = "";
+      document.getElementById("tagResumen").style.display = "none";
+
+      clearCanvas("donut");
+      clearCanvas("line");
+    }
+
+    function loadHistory(){
+      const raw = localStorage.getItem(HISTORY_KEY);
+      if (!raw) return [];
+      try{
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory(arr){
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr));
+    }
+
+    function clearCanvas(id){
+      const c = document.getElementById(id);
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0,0,c.width,c.height);
+    }
+
+    function drawDonut(canvas, total){
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      const W = canvas.width, H = canvas.height;
+      const cx = W/2, cy = H/2;
+      const r = Math.min(W,H)*0.33;
+      const thick = r*0.45;
+      const max = 40;
+      const p = Math.max(0, Math.min(1, total/max));
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0,0,W,H);
+
+      ctx.lineWidth = thick;
+      ctx.strokeStyle = "rgba(0,0,0,.10)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI*2);
+      ctx.stroke();
+
+      const start = -Math.PI/2;
+      const end = start + p*(Math.PI*2);
+      const grad = ctx.createLinearGradient(cx-r,cy,cx+r,cy);
+      grad.addColorStop(0, "rgba(142,36,170,.90)");
+      grad.addColorStop(1, "rgba(106,27,154,.55)");
+      ctx.strokeStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, start, end);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(31,31,31,.88)";
+      ctx.font = "bold 34px Arial";
+      const t = String(total);
+      ctx.fillText(t, cx - ctx.measureText(t).width/2, cy + 10);
+
+      ctx.fillStyle = "rgba(0,0,0,.60)";
+      ctx.font = "14px Arial";
+      const s = "/ 40";
+      ctx.fillText(s, cx - ctx.measureText(s).width/2, cy + 34);
+
+      ctx.fillStyle = "rgba(106,27,154,.95)";
+      ctx.font = "bold 13px Arial";
+      const lvl = interpretar(total);
+      ctx.fillText(lvl, cx - ctx.measureText(lvl).width/2, cy - 30);
+    }
+
+    function drawLine(canvas, history){
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      const W = canvas.width, H = canvas.height;
+      const padL = 52, padR = 16, padT = 18, padB = 40;
+      const maxY = 40;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0,0,W,H);
+
+      ctx.strokeStyle = "rgba(0,0,0,.18)";
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, H-padB);
+      ctx.lineTo(W-padR, H-padB);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(0,0,0,.65)";
+      ctx.font = "12px Arial";
+      [0,10,20,30,40].forEach(yv=>{
+        const yy = H-padB - (yv/maxY)*(H-padB-padT);
+        ctx.strokeStyle = "rgba(0,0,0,.08)";
+        ctx.beginPath();
+        ctx.moveTo(padL, yy);
+        ctx.lineTo(W-padR, yy);
+        ctx.stroke();
+        ctx.fillText(String(yv), 18, yy+4);
+      });
+
+      if (!history.length){
+        ctx.fillStyle = "rgba(0,0,0,.55)";
+        ctx.font = "14px Arial";
+        ctx.fillText("Aún no hay historial suficiente.", padL+10, padT+22);
+        return;
+      }
+
+      const data = history.slice(Math.max(0, history.length-10));
+      const n = data.length;
+      const xStep = (W - padL - padR) / Math.max(1, (n-1));
+
+      ctx.strokeStyle = "rgba(142,36,170,.85)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      data.forEach((e,i)=>{
+        const x = padL + i*xStep;
+        const y = H-padB - (Number(e.puntuacion)/maxY)*(H-padB-padT);
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+
+      data.forEach((e,i)=>{
+        const x = padL + i*xStep;
+        const y = H-padB - (Number(e.puntuacion)/maxY)*(H-padB-padT);
+        ctx.fillStyle = "rgba(142,36,170,.20)";
+        ctx.beginPath(); ctx.arc(x,y,10,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = "rgba(142,36,170,.92)";
+        ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+      });
+
+      const first = String(data[0].fecha || "").slice(0, 5) || "Inicio";
+      const last  = String(data[data.length-1].fecha || "").slice(0, 5) || "Fin";
+      ctx.fillStyle = "rgba(0,0,0,.60)";
+      ctx.font = "12px Arial";
+      ctx.fillText(first, padL, H-16);
+      ctx.fillText(last, W-padR-ctx.measureText(last).width, H-16);
+    }
+
+    function showResumen(data){
+      const panel = document.getElementById("panelResumen");
+      panel.style.display = "block";
+
+      const tag = document.getElementById("tagResumen");
+      tag.style.display = "inline-block";
+      tag.textContent = `Nivel: ${data.interpretacion}`;
+
+      const ul = document.getElementById("listaReco");
+      ul.innerHTML = "";
+      recomendacionesPorNivel(Number(data.puntuacion)||0).forEach(t=>{
+        const li = document.createElement("li");
+        li.textContent = t;
+        ul.appendChild(li);
+      });
+
+      drawDonut(document.getElementById("donut"), Number(data.puntuacion)||0);
+      drawLine(document.getElementById("line"), loadHistory());
+    }
+
+    document.getElementById("btnGuardar").addEventListener("click", () => {
+      const lectura = leerRespuestas();
+      if (!lectura){
+        alert("Por favor responde todas las preguntas.");
+        return;
+      }
+
+      const resultado = {
+        puntuacion: lectura.total,
+        interpretacion: interpretar(lectura.total),
+        fecha: new Date().toLocaleString(),
+        respuestas: lectura.respuestas,
+        respuestasPuntuadas: lectura.respuestasPuntuadas,
+        invertidas: Array.from(REVERSE_ITEMS).map(n => `q${n}`)
+      };
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(resultado));
+
+      // historial
+      const hist = loadHistory();
+      hist.push({ puntuacion: resultado.puntuacion, fecha: resultado.fecha });
+      saveHistory(hist);
+
+      renderResultado(resultado);
+      renderUltimo(resultado);
+      showResumen(resultado);
+    });
+
+    document.getElementById("btnBorrar").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      resetUI();
+      // si quieres que siga mostrando evolución aunque borres el último:
+      drawLine(document.getElementById("line"), loadHistory());
+    });
+
+    document.getElementById("btnBorrarHistorial").addEventListener("click", () => {
+      const ok = confirm("¿Deseas borrar TODO el historial de autoestima?");
+      if(!ok) return;
+      localStorage.removeItem(HISTORY_KEY);
+      // mantener último si existe, pero limpiar evolución
+      clearCanvas("line");
+      const hint = document.getElementById("listaReco");
+      hint.innerHTML = "";
+      document.getElementById("tagResumen").style.display = "none";
+      drawDonut(document.getElementById("donut"), getSavedLast()?.puntuacion || 0);
+    });
+
+    function getSavedLast(){
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return null;
+      try { return JSON.parse(saved); } catch { return null; }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const data = getSavedLast();
+      if (data){
+        renderUltimo(data);
+        showResumen(data);
+      } else {
+        // si no hay último, pero sí historial, muestra la evolución
+        const hist = loadHistory();
+        if(hist.length){
+          document.getElementById("panelResumen").style.display = "block";
+          drawLine(document.getElementById("line"), hist);
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard - Resumen GAD-7</title>
+  <style>
+    :root{
+      --bg:#f5f2f8;
+      --card:#ffffff;
+      --ink:#1f1f1f;
+      --muted:#4b4b4b;
+      --primary:#8e24aa;
+      --primary2:#6a1b9a;
+      --lav:#f3e5f5;
+      --lav2:#ede7f6;
+      --radius:14px;
+      --shadow:0 10px 24px rgba(0,0,0,.10);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: Arial, sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+      padding: clamp(16px, 3vw, 40px);
+    }
+    .container{
+      width: min(1100px, 100%);
+      margin: 0 auto;
+      background: var(--card);
+      padding: clamp(16px, 3vw, 28px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .fila-header{
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 6px 0 14px;
+      border-bottom: 1px solid rgba(0,0,0,.06);
+      margin-bottom: 14px;
+    }
+    .title{
+      font-size: clamp(18px, 2.6vw, 26px);
+      font-weight: 900;
+      color: var(--primary2);
+      margin:0;
+      text-decoration: underline;
+    }
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap: wrap;
+      margin-left:auto;
+    }
+    .btn{
+      appearance:none;
+      border:none;
+      cursor:pointer;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .btn.primary{ background: var(--primary); color:#fff; }
+    .btn.primary:hover{ background: var(--primary2); }
+    .btn.soft{ background: var(--lav2); color: #4a148c; }
+    .btn.soft:hover{ filter: brightness(.97); }
+
+    .info{
+      background: var(--lav);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--muted);
+      line-height: 1.4;
+      font-weight: 600;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .panel{
+      border: 1px solid rgba(0,0,0,.08);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(255,255,255,.75);
+    }
+    .panel h3{
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--primary2);
+    }
+    canvas{
+      width:100%;
+      height:auto;
+      display:block;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid rgba(0,0,0,.08);
+    }
+    .kpi{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .kpi .box{
+      background: rgba(142,36,170,.06);
+      border: 1px solid rgba(142,36,170,.14);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .kpi .lbl{
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .kpi .val{
+      margin-top: 6px;
+      font-weight: 900;
+      font-size: 18px;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .tag{
+      display:inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 12px;
+      background: rgba(142,36,170,.12);
+      color: var(--primary2);
+      margin-top: 10px;
+    }
+    .reco{
+      margin: 10px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.45;
+      font-weight: 650;
+    }
+    .empty{
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px dashed rgba(0,0,0,.18);
+      color: rgba(0,0,0,.58);
+      background: rgba(255,255,255,.7);
+      margin-top: 14px;
+      font-weight: 700;
+    }
+    .section-divider{
+      margin: 26px 0 10px;
+      height: 1px;
+      background: rgba(0,0,0,.08);
+    }
+    @media (max-width: 920px){
+      .grid{ grid-template-columns: 1fr; }
+      .kpi{ grid-template-columns: 1fr; }
+    }
+	
+	.btn-volver {
+      display: inline-flex;
+      align-items: center;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      border-radius: 8px;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      transition: transform 0.15s ease;
+    }
+    .btn-volver .txt {
+      background: #9900cc;
+      color: white;
+      padding: 10px 16px;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    .btn-volver:hover { transform: scale(1.03); }
+    .btn-volver:active { transform: scale(0.97); }
+	
+	/* ======================
+       USER TOOLBAR (NUEVO)
+    ====================== */
+    .toolbar{
+      display:flex;
+      justify-content:flex-end;
+      padding: 10px 0 12px;
+    }
+
+    .user{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:10px 12px;
+      border-radius:14px;
+      background: rgba(142,36,170,.06);
+      border: 1px solid rgba(142,36,170,.14);
+    }
+
+    .avatar{
+      width:42px;
+      height:42px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      color:#fff;
+      background: linear-gradient(135deg, #7a00a3, #cc66ff);
+    }
+
+    .user-meta{ display:flex; flex-direction:column; gap:6px; }
+    .user-title{ font-weight:800; color: var(--ink); }
+
+    .user-details{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px 16px;
+      color: var(--muted);
+      font-weight:650;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+     <div class="fila-header">
+        <h1 class="title">DASHBOARD</h1>
+        <button class="btn-volver" onclick="history.back()">
+          <span class="txt">VOLVER</span>
+        </button>
+      </div>
+	     <!-- TOOLBAR USUARIO -->
+    <div class="toolbar">
+      <div class="user" title="Usuario">
+        <div class="avatar" id="userAvatar">--</div>
+
+        <div class="user-meta">
+          <div class="user-title">
+            Usuario: <b id="userName">—</b>
+          </div>
+
+          <div class="user-details" id="userDetails">
+            <span><b>DNI:</b> <span id="uDni">—</span></span>
+            <span><b>Sexo:</b> <span id="uSexo">—</span></span>
+            <span><b>Centro:</b> <span id="uCentro">—</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- =========================
+         SECCIÓN 1: GAD-7
+    ========================== -->
+    <div class="fila-header">
+      <h1 class="title">Dashboard · Resumen GAD-7</h1>
+      <div class="actions">
+        <!--<button class="btn soft" onclick="history.back()">VOLVER</button>-->
+        <button class="btn primary" id="btnRefrescar">ACTUALIZAR</button>
+        <button class="btn soft" id="btnBorrar">BORRAR DATOS GAD-7</button>
+      </div>
+    </div>
+
+    <!--<div class="info">
+      Este panel lee los datos guardados en <strong>localStorage</strong>:
+      <strong>gad7_resultado</strong> (último resultado) y <strong>gad7_historial</strong> (evolución).
+    </div>-->
+
+    <div id="contenido">
+      <div class="empty" id="sinDatos" style="display:none;">
+        No hay datos guardados del GAD-7 todavía. <br>
+        Vuelve al test, completa las 7 preguntas y pulsa <strong>Guardar respuestas</strong>.
+      </div>
+
+      <div class="kpi" id="kpis" style="display:none;">
+        <div class="box">
+          <div class="lbl">Puntuación (0–21)</div>
+          <div class="val" id="kpiScore">—</div>
+        </div>
+        <div class="box">
+          <div class="lbl">Interpretación</div>
+          <div class="val" id="kpiLevel">—</div>
+        </div>
+        <div class="box">
+          <div class="lbl">Fecha</div>
+          <div class="val" id="kpiDate" style="font-size:14px; font-weight:800;">—</div>
+        </div>
+      </div>
+
+      <div class="grid" id="grid" style="display:none;">
+        <div class="panel">
+          <h3>Ítems (Q1–Q7) · 0–3</h3>
+          <canvas id="barChart" width="980" height="380"></canvas>
+          <div class="tag" id="tagDominante" style="display:none;"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Resumen total</h3>
+          <canvas id="donutChart" width="520" height="380"></canvas>
+
+          <h3 style="margin-top:12px;">Recomendaciones</h3>
+          <ul class="reco" id="recomendaciones"></ul>
+        </div>
+
+        <div class="panel" style="grid-column: 1 / -1;">
+          <h3>Evolución (historial)</h3>
+          <canvas id="lineChart" width="980" height="320"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================
+         SECCIÓN 2: PSS-10
+    ========================== -->
+    <div class="section-divider"></div>
+
+    <div class="fila-header" style="margin-top:10px;">
+      <h1 class="title">Dashboard · Resumen PSS-10</h1>
+      <div class="actions">
+        <button class="btn primary" id="btnRefrescarStress">ACTUALIZAR</button>
+        <button class="btn soft" id="btnBorrarStress">BORRAR DATOS PSS-10</button>
+      </div>
+    </div>
+
+    <!--<div class="info">
+      Esta sección lee los datos guardados en <strong>localStorage</strong>:
+      <strong>pss10_resultado</strong> (último resultado) y <strong>pss10_historial</strong> (evolución).
+    </div>-->
+
+    <div id="s_contenido">
+      <div class="empty" id="s_sinDatos" style="display:none;">
+        No hay datos guardados del PSS-10 todavía. <br>
+        Vuelve al test de estrés, completa las 10 preguntas y pulsa <strong>Guardar respuestas</strong>.
+      </div>
+
+      <div class="kpi" id="s_kpis" style="display:none;">
+        <div class="box">
+          <div class="lbl">Puntuación (0–40)</div>
+          <div class="val" id="s_kpiScore">—</div>
+        </div>
+        <div class="box">
+          <div class="lbl">Interpretación</div>
+          <div class="val" id="s_kpiLevel">—</div>
+        </div>
+        <div class="box">
+          <div class="lbl">Fecha</div>
+          <div class="val" id="s_kpiDate" style="font-size:14px; font-weight:800;">—</div>
+        </div>
+      </div>
+
+      <div class="grid" id="s_grid" style="display:none;">
+        <div class="panel">
+          <h3>Ítems (P1–P10) · puntaje que suma (0–4)</h3>
+          <canvas id="s_barChart" width="980" height="380"></canvas>
+          <div class="tag" id="s_tagDominante" style="display:none;"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Resumen total</h3>
+          <canvas id="s_donutChart" width="520" height="380"></canvas>
+
+          <h3 style="margin-top:12px;">Recomendaciones</h3>
+          <ul class="reco" id="s_recomendaciones"></ul>
+        </div>
+
+        <div class="panel" style="grid-column: 1 / -1;">
+          <h3>Evolución (historial)</h3>
+          <canvas id="s_lineChart" width="980" height="320"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================
+         SECCIÓN 3: ÁNIMO
+    ========================== -->
+    <div class="section-divider"></div>
+
+    <div class="fila-header" style="margin-top:10px;">
+      <h1 class="title">Dashboard · Resumen Ánimo</h1>
+      <div class="actions">
+        <button class="btn primary" id="btnRefrescarMood">ACTUALIZAR</button>
+        <button class="btn soft" id="btnBorrarMood">BORRAR (ÚLTIMO)</button>
+        <button class="btn soft" id="btnBorrarMoodHist">BORRAR HISTORIAL</button>
+      </div>
+    </div>
+
+    <!--<div class="info">
+      Esta sección lee los datos guardados en <strong>localStorage</strong>:
+      <strong>mood_resultado</strong> (último registro) y <strong>mood_historial</strong> (evolución).
+    </div>-->
+
+    <div id="m_contenido">
+      <div class="empty" id="m_sinDatos" style="display:none;">
+        No hay datos guardados del test de ánimo todavía. <br>
+        Vuelve al test de ánimo, guarda un registro y vuelve aquí.
+      </div>
+
+      <div class="kpi" id="m_kpis" style="display:none;">
+        <div class="box">
+          <div class="lbl">Ánimo</div>
+          <div class="val" id="m_kpiMood">—</div>
+        </div>
+        <div class="box">
+          <div class="lbl">Energía / Calma</div>
+          <div class="val" id="m_kpiEC">—</div>
+        </div>
+        <div class="box">
+          <div class="lbl">Concentración / Fecha</div>
+          <div class="val" id="m_kpiMeta" style="font-size:14px; font-weight:800;">—</div>
+        </div>
+      </div>
+
+      <div class="grid" id="m_grid" style="display:none;">
+        <div class="panel">
+          <h3>Resumen (Energía / Calma)</h3>
+          <canvas id="m_donut" width="980" height="380"></canvas>
+          <div class="tag" id="m_tag" style="display:none;"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Recomendaciones</h3>
+          <ul class="reco" id="m_reco"></ul>
+        </div>
+
+        <div class="panel" style="grid-column: 1 / -1;">
+          <h3>Evolución (historial) · Energía / Calma</h3>
+          <canvas id="m_line" width="980" height="320"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================
+         SECCIÓN 4: AUTOESTIMA (Rosenberg)
+    ========================== -->
+    <div class="section-divider"></div>
+
+    <div class="fila-header" style="margin-top:10px;">
+      <h1 class="title">Dashboard · Resumen Autoestima (Rosenberg)</h1>
+      <div class="actions">
+        <button class="btn primary" id="btnRefrescarR">ACTUALIZAR</button>
+        <button class="btn soft" id="btnBorrarR">BORRAR (ÚLTIMO)</button>
+        <button class="btn soft" id="btnBorrarRHist">BORRAR HISTORIAL</button>
+      </div>
+    </div>
+
+    <!--<div class="info">
+      Esta sección lee los datos guardados en <strong>localStorage</strong>:
+      <strong>rosenberg_resultado</strong> (último resultado) y <strong>rosenberg_historial</strong> (evolución).
+    </div>-->
+
+    <div id="r_contenido">
+      <div class="empty" id="r_sinDatos" style="display:none;">
+        No hay datos guardados del test de autoestima todavía. <br>
+        Vuelve al test de autoestima, completa las 10 preguntas y pulsa <strong>Guardar respuestas</strong>.
+      </div>
+
+      <div class="kpi" id="r_kpis" style="display:none;">
+        <div class="box">
+          <div class="lbl">Puntuación (0–40)</div>
+          <div class="val" id="r_kpiScore">—</div>
+        </div>
+        <div class="box">
+          <div class="lbl">Interpretación</div>
+          <div class="val" id="r_kpiLevel">—</div>
+        </div>
+        <div class="box">
+          <div class="lbl">Fecha</div>
+          <div class="val" id="r_kpiDate" style="font-size:14px; font-weight:800;">—</div>
+        </div>
+      </div>
+
+      <div class="grid" id="r_grid" style="display:none;">
+        <div class="panel">
+          <h3>Resumen total</h3>
+          <canvas id="r_donut" width="980" height="380"></canvas>
+          <div class="tag" id="r_tag" style="display:none;"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Recomendaciones</h3>
+          <ul class="reco" id="r_reco"></ul>
+        </div>
+
+        <div class="panel" style="grid-column: 1 / -1;">
+          <h3>Evolución (historial)</h3>
+          <canvas id="r_line" width="980" height="320"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+  
+  /* =========================
+       PERFIL USUARIO (students_v1)
+    ========================== */
+    const STUDENTS_KEY = "students_v1";
+
+    function getStudentsList(){
+      try{
+        const raw = localStorage.getItem(STUDENTS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      }catch{
+        return [];
+      }
+    }
+
+    function sexoLabel(s){
+      const map = { F:"Femenino", M:"Masculino", X:"Otro / Prefiero no decir" };
+      return map[s] ?? (s || "—");
+    }
+
+    function initials(nombres, apellidos){
+      const n = String(nombres||"").trim().split(/\s+/).filter(Boolean);
+      const a = String(apellidos||"").trim().split(/\s+/).filter(Boolean);
+      const i1 = n[0]?.[0] || "";
+      const i2 = a[0]?.[0] || "";
+      return (i1 + i2).toUpperCase() || "--";
+    }
+
+    function renderUser(){
+      const list = getStudentsList();
+
+      if(!list.length){
+        document.getElementById("userAvatar").textContent = "--";
+        document.getElementById("userName").textContent = "—";
+        document.getElementById("uDni").textContent = "—";
+        document.getElementById("uSexo").textContent = "—";
+        document.getElementById("uCentro").textContent = "—";
+        return;
+      }
+
+      const u = list[list.length - 1]; // último registrado
+      const fullName = `${u.nombres || ""} ${u.apellidos || ""}`.trim() || "—";
+
+      document.getElementById("userName").textContent = fullName;
+      document.getElementById("userAvatar").textContent = initials(u.nombres, u.apellidos);
+      document.getElementById("uDni").textContent = u.dni || "—";
+      document.getElementById("uSexo").textContent = sexoLabel(u.sexo);
+      document.getElementById("uCentro").textContent = u.centro || "—";
+    }
+    /* ==========================================================
+       UTIL: roundRect compartido
+    ========================================================== */
+    function roundRect(ctx, x, y, w, h, r, fill, stroke){
+      if (w < 2*r) r = w/2;
+      if (h < 2*r) r = h/2;
+      ctx.beginPath();
+      ctx.moveTo(x+r, y);
+      ctx.arcTo(x+w, y,   x+w, y+h, r);
+      ctx.arcTo(x+w, y+h, x,   y+h, r);
+      ctx.arcTo(x,   y+h, x,   y,   r);
+      ctx.arcTo(x,   y,   x+w, y,   r);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    /* ==========================================================
+       SECCIÓN 1: GAD-7
+    ========================================================== */
+    const STORAGE_KEY = "gad7_resultado";
+    const HISTORY_KEY = "gad7_historial";
+
+    function interpretar(total) {
+      if (total <= 4) return "Ansiedad mínima";
+      if (total <= 9) return "Ansiedad leve";
+      if (total <= 14) return "Ansiedad moderada";
+      return "Ansiedad severa";
+    }
+
+    function recomendacionesPorNivel(total){
+      const nivel = interpretar(total);
+      if (nivel === "Ansiedad mínima") return [
+        "Mantén hábitos protectores: sueño regular, pausas y actividad física suave.",
+        "Respiración 4–6 (inhalar 4s, exhalar 6s) por 2–3 minutos si aparece tensión.",
+        "Organiza tu día con 3 prioridades (evita multitarea excesiva).",
+        "Si aumenta la preocupación, registra detonantes y acciones que te ayudan."
+      ];
+      if (nivel === "Ansiedad leve") return [
+        "Rutina corta diaria: 10–15 min de caminata + 5 min de respiración lenta.",
+        "Reduce estimulantes (cafeína tarde) y pantallas antes de dormir.",
+        "Técnica 3-2-1 para anclarte al presente (vista/oído/sensación).",
+        "Si dura varias semanas o afecta sueño/estudio, busca orientación profesional."
+      ];
+      if (nivel === "Ansiedad moderada") return [
+        "Divide tareas en pasos de 10 min (pomodoro suave) para bajar el desborde.",
+        "Relajación muscular progresiva 1 vez al día (tensión/relajación por grupos).",
+        "Agenda 15 min de “tiempo de preocupación”: anota y define acciones concretas.",
+        "Considera apoyo profesional para estrategias más efectivas y personalizadas."
+      ];
+      return [
+        "Prioriza apoyo profesional (psicólogo/psiquiatra) para evaluación completa.",
+        "Si afecta mucho sueño, alimentación o tu funcionamiento diario, pide ayuda pronto.",
+        "Mantén lo básico: hidratación, comidas simples, descanso, evita estimulantes.",
+        "Apóyate en alguien de confianza (familia/tutor) y comparte cómo te sientes."
+      ];
+    }
+
+    function getUltimo(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch { return null; }
+    }
+
+    function getHistorial(){
+      const raw = localStorage.getItem(HISTORY_KEY);
+      if (!raw) return [];
+      try { return JSON.parse(raw) || []; } catch { return []; }
+    }
+
+    function drawBarChart(canvas, values){
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      const W = canvas.width, H = canvas.height;
+      const pad = 46;
+      const maxY = 3;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0,0,W,H);
+
+      ctx.strokeStyle = "rgba(0,0,0,.18)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad, pad/2);
+      ctx.lineTo(pad, H-pad);
+      ctx.lineTo(W-pad/2, H-pad);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(0,0,0,.65)";
+      ctx.font = "12px Arial";
+      for(let y=0;y<=maxY;y++){
+        const yy = H-pad - (y/maxY)*(H - pad - pad/2);
+        ctx.strokeStyle = "rgba(0,0,0,.08)";
+        ctx.beginPath();
+        ctx.moveTo(pad, yy);
+        ctx.lineTo(W-pad/2, yy);
+        ctx.stroke();
+        ctx.fillText(String(y), 16, yy+4);
+      }
+
+      const n = values.length;
+      const chartW = (W - pad - pad/2);
+      const gap = 12;
+      const barW = (chartW - gap*(n-1)) / n;
+
+      for(let i=0;i<n;i++){
+        const v = values[i];
+        const x = pad + i*(barW+gap);
+        const h = (v/maxY) * (H - pad - pad/2);
+        const y = (H-pad) - h;
+
+        const grad = ctx.createLinearGradient(0,y,0,y+h);
+        grad.addColorStop(0, "rgba(142,36,170,.85)");
+        grad.addColorStop(1, "rgba(142,36,170,.25)");
+        ctx.fillStyle = grad;
+        roundRect(ctx, x, y, barW, h, 10, true, false);
+
+        ctx.fillStyle = "rgba(31,31,31,.85)";
+        ctx.font = "bold 12px Arial";
+        ctx.fillText(String(v), x + barW/2 - 4, y - 6);
+
+        ctx.fillStyle = "rgba(0,0,0,.65)";
+        ctx.font = "12px Arial";
+        ctx.fillText("Q"+(i+1), x + barW/2 - 10, H - 18);
+      }
+    }
+
+    function drawDonut(canvas, total){
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      const W = canvas.width, H = canvas.height;
+      const cx = W/2, cy = H/2;
+      const r = Math.min(W,H)*0.33;
+      const thick = r*0.45;
+      const max = 21;
+      const p = Math.max(0, Math.min(1, total/max));
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0,0,W,H);
+
+      ctx.lineWidth = thick;
+      ctx.strokeStyle = "rgba(0,0,0,.10)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI*2);
+      ctx.stroke();
+
+      const start = -Math.PI/2;
+      const end = start + p*(Math.PI*2);
+      const grad = ctx.createLinearGradient(cx-r,cy,cx+r,cy);
+      grad.addColorStop(0, "rgba(142,36,170,.90)");
+      grad.addColorStop(1, "rgba(106,27,154,.55)");
+      ctx.strokeStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, start, end);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(31,31,31,.88)";
+      ctx.font = "bold 34px Arial";
+      const t = String(total);
+      ctx.fillText(t, cx - ctx.measureText(t).width/2, cy + 10);
+
+      ctx.fillStyle = "rgba(0,0,0,.60)";
+      ctx.font = "14px Arial";
+      const s = "/ 21";
+      ctx.fillText(s, cx - ctx.measureText(s).width/2, cy + 34);
+
+      ctx.fillStyle = "rgba(106,27,154,.95)";
+      ctx.font = "bold 13px Arial";
+      const lvl = interpretar(total);
+      ctx.fillText(lvl, cx - ctx.measureText(lvl).width/2, cy - 30);
+    }
+
+    function drawLineChart(canvas, history){
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      const W = canvas.width, H = canvas.height;
+      const padL = 52, padR = 16, padT = 18, padB = 40;
+      const maxY = 21;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0,0,W,H);
+
+      ctx.strokeStyle = "rgba(0,0,0,.18)";
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, H-padB);
+      ctx.lineTo(W-padR, H-padB);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(0,0,0,.65)";
+      ctx.font = "12px Arial";
+      [0,7,14,21].forEach(yv=>{
+        const yy = H-padB - (yv/maxY)*(H-padB-padT);
+        ctx.strokeStyle = "rgba(0,0,0,.08)";
+        ctx.beginPath();
+        ctx.moveTo(padL, yy);
+        ctx.lineTo(W-padR, yy);
+        ctx.stroke();
+        ctx.fillText(String(yv), 18, yy+4);
+      });
+
+      if (!history.length) {
+        ctx.fillStyle = "rgba(0,0,0,.55)";
+        ctx.font = "14px Arial";
+        ctx.fillText("Aún no hay historial suficiente.", padL+10, padT+22);
+        return;
+      }
+
+      const data = history.slice(Math.max(0, history.length-10));
+      const n = data.length;
+      const xStep = (W - padL - padR) / Math.max(1, (n-1));
+
+      ctx.strokeStyle = "rgba(142,36,170,.85)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      data.forEach((e,i)=>{
+        const x = padL + i*xStep;
+        const y = H-padB - (Number(e.puntuacion)/maxY)*(H-padB-padT);
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+
+      data.forEach((e,i)=>{
+        const x = padL + i*xStep;
+        const y = H-padB - (Number(e.puntuacion)/maxY)*(H-padB-padT);
+        ctx.fillStyle = "rgba(142,36,170,.20)";
+        ctx.beginPath(); ctx.arc(x,y,10,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = "rgba(142,36,170,.92)";
+        ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+      });
+
+      const first = data[0].fechaCorta || "Inicio";
+      const last = data[data.length-1].fechaCorta || "Fin";
+      ctx.fillStyle = "rgba(0,0,0,.60)";
+      ctx.font = "12px Arial";
+      ctx.fillText(first, padL, H-16);
+      ctx.fillText(last, W-padR-ctx.measureText(last).width, H-16);
+    }
+
+    function itemDominante(respuestas){
+      let max = -1, idx = -1;
+      for(let i=1;i<=7;i++){
+        const v = Number(respuestas["q"+i] ?? -1);
+        if(v > max){ max = v; idx = i; }
+      }
+      return { idx, valor: max };
+    }
+
+    function clearCanvas(id){
+      const c = document.getElementById(id);
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0,0,c.width,c.height);
+    }
+
+    function render(){
+      const ultimo = getUltimo();
+      const hist = getHistorial();
+
+      const sinDatos = document.getElementById("sinDatos");
+      const kpis = document.getElementById("kpis");
+      const grid = document.getElementById("grid");
+
+      if(!ultimo){
+        sinDatos.style.display = "block";
+        kpis.style.display = "none";
+        grid.style.display = "none";
+
+        if(hist.length){
+          sinDatos.style.display = "none";
+          kpis.style.display = "block";
+          grid.style.display = "grid";
+
+          document.getElementById("kpiScore").textContent = "—";
+          document.getElementById("kpiLevel").textContent = "—";
+          document.getElementById("kpiDate").textContent = "—";
+
+          clearCanvas("barChart");
+          clearCanvas("donutChart");
+          drawLineChart(document.getElementById("lineChart"), hist);
+          document.getElementById("recomendaciones").innerHTML = "";
+          document.getElementById("tagDominante").style.display = "none";
+        }
+        return;
+      }
+
+      sinDatos.style.display = "none";
+      kpis.style.display = "grid";
+      grid.style.display = "grid";
+
+      document.getElementById("kpiScore").textContent = `${ultimo.puntuacion} / 21`;
+      document.getElementById("kpiLevel").textContent = ultimo.interpretacion || interpretar(Number(ultimo.puntuacion));
+      document.getElementById("kpiDate").textContent = ultimo.fecha || "—";
+
+      const values = [];
+      const resp = ultimo.respuestas || {};
+      for(let i=1;i<=7;i++) values.push(Number(resp["q"+i] ?? 0));
+      drawBarChart(document.getElementById("barChart"), values);
+
+      drawDonut(document.getElementById("donutChart"), Number(ultimo.puntuacion) || 0);
+
+      const dom = itemDominante(resp);
+      const tag = document.getElementById("tagDominante");
+      if(dom.valor >= 2){
+        tag.style.display = "inline-block";
+        tag.textContent = `Ítem más alto: Q${dom.idx} (valor ${dom.valor})`;
+      }else{
+        tag.style.display = "none";
+      }
+
+      const ul = document.getElementById("recomendaciones");
+      ul.innerHTML = "";
+      recomendacionesPorNivel(Number(ultimo.puntuacion) || 0).forEach(t=>{
+        const li = document.createElement("li");
+        li.textContent = t;
+        ul.appendChild(li);
+      });
+
+      drawLineChart(document.getElementById("lineChart"), hist);
+    }
+
+    document.getElementById("btnRefrescar").addEventListener("click", render);
+    document.getElementById("btnBorrar").addEventListener("click", () => {
+      const ok = confirm("¿Deseas borrar el último resultado y el historial del GAD-7?");
+      if(!ok) return;
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(HISTORY_KEY);
+      render();
+    });
+
+    /* ==========================================================
+       SECCIÓN 2: PSS-10
+    ========================================================== */
+    const S_STORAGE_KEY = "pss10_resultado";
+    const S_HISTORY_KEY = "pss10_historial";
+    const S_MAX_TOTAL = 40;
+
+    function interpretar_S(total){
+      if (total <= 13) return "Estrés bajo (orientativo)";
+      if (total <= 26) return "Estrés moderado (orientativo)";
+      return "Estrés alto (orientativo)";
+    }
+
+    function recomendacionesPorNivel_S(total){
+      const nivel = interpretar_S(total);
+
+      if (nivel.startsWith("Estrés bajo")) return [
+        "Mantén hábitos protectores: sueño regular, alimentación estable e hidratación.",
+        "Usa pausas cortas (2–5 min) cada 45–60 min de estudio o trabajo.",
+        "Actividad física suave 3–5 veces por semana (caminar, estirar, bici).",
+        "Chequeo semanal: ¿qué te calmó y qué te tensó esta semana?"
+      ];
+
+      if (nivel.startsWith("Estrés moderado")) return [
+        "Prioriza 3 tareas clave al día y divide lo demás en pasos pequeños.",
+        "Respiración 4–6 durante 3 minutos cuando notes activación.",
+        "Baja la sobrecarga: menos multitarea y menos pantallas antes de dormir.",
+        "Si se mantiene varias semanas o afecta sueño/estudio, busca orientación profesional."
+      ];
+
+      return [
+        "Tu puntaje sugiere estrés alto: considera apoyo profesional para estrategias personalizadas.",
+        "Recupera lo básico: descanso, comidas simples, hidratación; evita estimulantes (cafeína/energizantes).",
+        "Descarga diaria: caminar 10–15 min + estiramientos + respiración lenta.",
+        "Apóyate en alguien de confianza (familia/tutor) y comunica cómo te sientes."
+      ];
+    }
+
+    function getUltimo_S(){
+      const raw = localStorage.getItem(S_STORAGE_KEY);
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch { return null; }
+    }
+
+    function getHistorial_S(){
+      const raw = localStorage.getItem(S_HISTORY_KEY);
+      if (!raw) return [];
+      try { return JSON.parse(raw) || []; } catch { return []; }
+    }
+
+    function drawBarChart_S(canvas, values){
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      const W = canvas.width, H = canvas.height;
+      const pad = 46;
+      const maxY = 4;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0,0,W,H);
+
+      ctx.strokeStyle = "rgba(0,0,0,.18)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad, pad/2);
+      ctx.lineTo(pad, H-pad);
+      ctx.lineTo(W-pad/2, H-pad);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(0,0,0,.65)";
+      ctx.font = "12px Arial";
+      for(let y=0;y<=maxY;y++){
+        const yy = H-pad - (y/maxY)*(H - pad - pad/2);
+        ctx.strokeStyle = "rgba(0,0,0,.08)";
+        ctx.beginPath();
+        ctx.moveTo(pad, yy);
+        ctx.lineTo(W-pad/2, yy);
+        ctx.stroke();
+        ctx.fillText(String(y), 16, yy+4);
+      }
+
+      const n = values.length;
+      const chartW = (W - pad - pad/2);
+      const gap = 10;
+      const barW = (chartW - gap*(n-1)) / n;
+
+      for(let i=0;i<n;i++){
+        const v = values[i];
+        const x = pad + i*(barW+gap);
+        const h = (v/maxY) * (H - pad - pad/2);
+        const y = (H-pad) - h;
+
+        const grad = ctx.createLinearGradient(0,y,0,y+h);
+        grad.addColorStop(0, "rgba(142,36,170,.85)");
+        grad.addColorStop(1, "rgba(142,36,170,.25)");
+        ctx.fillStyle = grad;
+        roundRect(ctx, x, y, barW, h, 10, true, false);
+
+        ctx.fillStyle = "rgba(31,31,31,.85)";
+        ctx.font = "bold 12px Arial";
+        ctx.fillText(String(v), x + barW/2 - 4, y - 6);
+
+        ctx.fillStyle = "rgba(0,0,0,.65)";
+        ctx.font = "12px Arial";
+        ctx.fillText("P"+(i+1), x + barW/2 - 10, H - 18);
+      }
+    }
+
+    function drawDonut_S(canvas, total){
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      const W = canvas.width, H = canvas.height;
+      const cx = W/2, cy = H/2;
+      const r = Math.min(W,H)*0.33;
+      const thick = r*0.45;
+      const p = Math.max(0, Math.min(1, total/S_MAX_TOTAL));
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0,0,W,H);
+
+      ctx.lineWidth = thick;
+      ctx.strokeStyle = "rgba(0,0,0,.10)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI*2);
+      ctx.stroke();
+
+      const start = -Math.PI/2;
+      const end = start + p*(Math.PI*2);
+      const grad = ctx.createLinearGradient(cx-r,cy,cx+r,cy);
+      grad.addColorStop(0, "rgba(142,36,170,.90)");
+      grad.addColorStop(1, "rgba(106,27,154,.55)");
+      ctx.strokeStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, start, end);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(31,31,31,.88)";
+      ctx.font = "bold 34px Arial";
+      const t = String(total);
+      ctx.fillText(t, cx - ctx.measureText(t).width/2, cy + 10);
+
+      ctx.fillStyle = "rgba(0,0,0,.60)";
+      ctx.font = "14px Arial";
+      const s = "/ 40";
+      ctx.fillText(s, cx - ctx.measureText(s).width/2, cy + 34);
+
+      ctx.fillStyle = "rgba(106,27,154,.95)";
+      ctx.font = "bold 13px Arial";
+      const lvl = interpretar_S(total);
+      ctx.fillText(lvl, cx - ctx.measureText(lvl).width/2, cy - 30);
+    }
+
+    function drawLineChart_S(canvas, history){
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      const W = canvas.width, H = canvas.height;
+      const padL = 52, padR = 16, padT = 18, padB = 40;
+      const maxY = 40;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0,0,W,H);
+
+      ctx.strokeStyle = "rgba(0,0,0,.18)";
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, H-padB);
+      ctx.lineTo(W-padR, H-padB);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(0,0,0,.65)";
+      ctx.font = "12px Arial";
+      [0,10,20,30,40].forEach(yv=>{
+        const yy = H-padB - (yv/maxY)*(H-padB-padT);
+        ctx.strokeStyle = "rgba(0,0,0,.08)";
+        ctx.beginPath();
+        ctx.moveTo(padL, yy);
+        ctx.lineTo(W-padR, yy);
+        ctx.stroke();
+        ctx.fillText(String(yv), 18, yy+4);
+      });
+
+      if (!history.length) {
+        ctx.fillStyle = "rgba(0,0,0,.55)";
+        ctx.font = "14px Arial";
+        ctx.fillText("Aún no hay historial suficiente.", padL+10, padT+22);
+        return;
+      }
+
+      const data = history.slice(Math.max(0, history.length-10));
+      const n = data.length;
+      const xStep = (W - padL - padR) / Math.max(1, (n-1));
+
+      ctx.strokeStyle = "rgba(142,36,170,.85)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      data.forEach((e,i)=>{
+        const x = padL + i*xStep;
+        const y = H-padB - (Number(e.puntuacion)/maxY)*(H-padB-padT);
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+
+      data.forEach((e,i)=>{
+        const x = padL + i*xStep;
+        const y = H-padB - (Number(e.puntuacion)/maxY)*(H-padB-padT);
+        ctx.fillStyle = "rgba(142,36,170,.20)";
+        ctx.beginPath(); ctx.arc(x,y,10,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = "rgba(142,36,170,.92)";
+        ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+      });
+
+      const first = data[0].fechaCorta || "Inicio";
+      const last = data[data.length-1].fechaCorta || "Fin";
+      ctx.fillStyle = "rgba(0,0,0,.60)";
+      ctx.font = "12px Arial";
+      ctx.fillText(first, padL, H-16);
+      ctx.fillText(last, W-padR-ctx.measureText(last).width, H-16);
+    }
+
+    function itemDominante_S(respuestasPuntuadas){
+      let max = -1, idx = -1;
+      for(let i=1;i<=10;i++){
+        const v = Number(respuestasPuntuadas["q"+i] ?? -1);
+        if(v > max){ max = v; idx = i; }
+      }
+      return { idx, valor: max };
+    }
+
+    function clearCanvas_S(id){
+      const c = document.getElementById(id);
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0,0,c.width,c.height);
+    }
+
+    function renderStress(){
+      const ultimo = getUltimo_S();
+      const hist = getHistorial_S();
+
+      const sinDatos = document.getElementById("s_sinDatos");
+      const kpis = document.getElementById("s_kpis");
+      const grid = document.getElementById("s_grid");
+
+      if(!ultimo){
+        sinDatos.style.display = "block";
+        kpis.style.display = "none";
+        grid.style.display = "none";
+
+        if(hist.length){
+          sinDatos.style.display = "none";
+          kpis.style.display = "block";
+          grid.style.display = "grid";
+
+          document.getElementById("s_kpiScore").textContent = "—";
+          document.getElementById("s_kpiLevel").textContent = "—";
+          document.getElementById("s_kpiDate").textContent = "—";
+
+          clearCanvas_S("s_barChart");
+          clearCanvas_S("s_donutChart");
+          drawLineChart_S(document.getElementById("s_lineChart"), hist);
+          document.getElementById("s_recomendaciones").innerHTML = "";
+          document.getElementById("s_tagDominante").style.display = "none";
+        }
+        return;
+      }
+
+      sinDatos.style.display = "none";
+      kpis.style.display = "grid";
+      grid.style.display = "grid";
+
+      document.getElementById("s_kpiScore").textContent = `${ultimo.puntuacion} / 40`;
+      document.getElementById("s_kpiLevel").textContent = ultimo.interpretacion || interpretar_S(Number(ultimo.puntuacion));
+      document.getElementById("s_kpiDate").textContent = ultimo.fecha || "—";
+
+      const values = [];
+      const respP = ultimo.respuestasPuntuadas || null;
+      const respRaw = ultimo.respuestas || {};
+      for(let i=1;i<=10;i++){
+        const v = respP ? Number(respP["q"+i] ?? 0) : Number(respRaw["q"+i] ?? 0);
+        values.push(v);
+      }
+      drawBarChart_S(document.getElementById("s_barChart"), values);
+
+      drawDonut_S(document.getElementById("s_donutChart"), Number(ultimo.puntuacion) || 0);
+
+      const dom = itemDominante_S(respP || {});
+      const tag = document.getElementById("s_tagDominante");
+      if(dom.valor >= 3){
+        tag.style.display = "inline-block";
+        tag.textContent = `Ítem más alto (puntaje): P${dom.idx} (valor ${dom.valor})`;
+      }else{
+        tag.style.display = "none";
+      }
+
+      const ul = document.getElementById("s_recomendaciones");
+      ul.innerHTML = "";
+      recomendacionesPorNivel_S(Number(ultimo.puntuacion) || 0).forEach(t=>{
+        const li = document.createElement("li");
+        li.textContent = t;
+        ul.appendChild(li);
+      });
+
+      drawLineChart_S(document.getElementById("s_lineChart"), hist);
+    }
+
+    document.getElementById("btnRefrescarStress").addEventListener("click", renderStress);
+    document.getElementById("btnBorrarStress").addEventListener("click", () => {
+      const ok = confirm("¿Deseas borrar el último resultado y el historial del PSS-10?");
+      if(!ok) return;
+      localStorage.removeItem(S_STORAGE_KEY);
+      localStorage.removeItem(S_HISTORY_KEY);
+      renderStress();
+    });
+
+    /* ==========================================================
+       SECCIÓN 3: ÁNIMO
+    ========================================================== */
+    const M_STORAGE_LAST = "mood_resultado";
+    const M_STORAGE_HIST = "mood_historial";
+
+    function moodLabel(val){
+      const map = { muy_mal:"Muy mal 😢", mal:"Mal ☹️", normal:"Normal 😐", bien:"Bien 🙂", muy_bien:"Muy bien 😁" };
+      return map[val] ?? String(val || "—");
+    }
+
+    function moodScore(val){
+      const map = { muy_mal: 0, mal: 1, normal: 2, bien: 3, muy_bien: 4 };
+      return map[val] ?? 2;
+    }
+
+    function getUltimo_M(){
+      const raw = localStorage.getItem(M_STORAGE_LAST);
+      if(!raw) return null;
+      try { return JSON.parse(raw); } catch { return null; }
+    }
+
+    function getHistorial_M(){
+      const raw = localStorage.getItem(M_STORAGE_HIST);
+      if(!raw) return [];
+      try {
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+
+    function estadoGeneral_M(data){
+      const ec = (Number(data.energy)||0) + (Number(data.calm)||0); // 0..20
+      const m = moodScore(data.mood);
+      const f = Number(data.focus)||3;
+
+      if (m <= 1 && ec <= 8) return "Bajo ánimo / baja activación";
+      if (m <= 1 && ec > 8)  return "Ánimo bajo con activación alta (tensión posible)";
+      if (m === 2 && ec <= 10) return "Estado neutro con energía moderada-baja";
+      if (m >= 3 && ec >= 12) return "Buen ánimo / buena regulación";
+      if (f <= 2 && (Number(data.energy)||0) >= 7) return "Energía alta pero foco bajo (dispersión)";
+      return "Estado mixto";
+    }
+
+    function recomendaciones_M(data){
+      const m = moodScore(data.mood);
+      const e = Number(data.energy)||0;
+      const c = Number(data.calm)||0;
+      const f = Number(data.focus)||3;
+      const s = estadoGeneral_M(data);
+
+      const rec = [];
+
+      if (m <= 1){
+        rec.push("Acción pequeña ahora: agua, estiramiento, o caminar 5–10 min.");
+        rec.push("Baja la autoexigencia: 1–3 tareas esenciales y el resto en pasos cortos.");
+      } else if (m === 2){
+        rec.push("Pausa breve cada 45–60 min para evitar saturación.");
+        rec.push("Luz natural / caminata corta para activar el cuerpo si puedes.");
+      } else {
+        rec.push("Mantén lo que te funciona (rutina, descanso, hábitos protectores).");
+        rec.push("Aprovecha el momento: avanza en una tarea clave en bloques de 25 min.");
+      }
+
+      if (e <= 3) rec.push("Energía baja: hidratación + snack ligero + movimiento suave 3–5 min.");
+      if (e >= 8 && c <= 4) rec.push("Energía alta + calma baja: respiración 4–6 por 2–3 min y estiramiento lento.");
+      if (c <= 3) rec.push("Calma baja: baja estímulos (pantallas/ruido) y usa 3 min de pausa silenciosa.");
+      if (f <= 2) rec.push("Foco bajo: ‘1 tarea – 10 min’ + lista de distracciones para después.");
+
+      rec.push(`Lectura del momento: ${s}.`);
+      return rec.slice(0, 7);
+    }
+
+    function drawMoodDonut(canvas, data){
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      const W = canvas.width, H = canvas.height;
+      const cx = W/2, cy = H/2;
+      const baseR = Math.min(W,H) * 0.22;
+
+      const energy = Number(data.energy)||0;
+      const calm   = Number(data.calm)||0;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0,0,W,H);
+
+      function ring(r, thick, value, max, stroke){
+        const p = Math.max(0, Math.min(1, value/max));
+        ctx.lineWidth = thick;
+
+        ctx.strokeStyle = "rgba(0,0,0,.10)";
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.stroke();
+
+        const start = -Math.PI/2;
+        const end = start + p*(Math.PI*2);
+        ctx.strokeStyle = stroke;
+        ctx.beginPath(); ctx.arc(cx, cy, r, start, end); ctx.stroke();
+      }
+
+      ring(baseR+56, 22, energy, 10, "rgba(142,36,170,.90)");
+      ring(baseR+22, 22, calm,   10, "rgba(0,164,255,.85)");
+
+      ctx.fillStyle = "rgba(106,27,154,.95)";
+      ctx.font = "bold 14px Arial";
+      const s = estadoGeneral_M(data);
+      ctx.fillText(s, cx - ctx.measureText(s).width/2, cy - 48);
+
+      ctx.fillStyle = "rgba(31,31,31,.88)";
+      ctx.font = "bold 22px Arial";
+      const t1 = `Energía ${energy}/10`;
+      ctx.fillText(t1, cx - ctx.measureText(t1).width/2, cy - 6);
+
+      ctx.fillStyle = "rgba(0,0,0,.60)";
+      ctx.font = "bold 20px Arial";
+      const t2 = `Calma ${calm}/10`;
+      ctx.fillText(t2, cx - ctx.measureText(t2).width/2, cy + 26);
+
+      ctx.fillStyle = "rgba(0,0,0,.55)";
+      ctx.font = "13px Arial";
+      const t3 = `Concentración ${Number(data.focus)||0}/5`;
+      ctx.fillText(t3, cx - ctx.measureText(t3).width/2, cy + 56);
+
+      ctx.fillStyle = "rgba(0,0,0,.60)";
+      ctx.font = "12px Arial";
+      ctx.fillText("Morado: Energía", 18, H - 18);
+      const s2 = "Azul: Calma";
+      ctx.fillText(s2, W - 18 - ctx.measureText(s2).width, H - 18);
+    }
+
+    function drawMoodLine(canvas, history){
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      const W = canvas.width, H = canvas.height;
+      const padL = 52, padR = 16, padT = 18, padB = 40;
+      const maxY = 10;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0,0,W,H);
+
+      ctx.strokeStyle = "rgba(0,0,0,.18)";
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, H-padB);
+      ctx.lineTo(W-padR, H-padB);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(0,0,0,.65)";
+      ctx.font = "12px Arial";
+      [0,2,4,6,8,10].forEach(yv=>{
+        const yy = H-padB - (yv/maxY)*(H-padB-padT);
+        ctx.strokeStyle = "rgba(0,0,0,.08)";
+        ctx.beginPath();
+        ctx.moveTo(padL, yy);
+        ctx.lineTo(W-padR, yy);
+        ctx.stroke();
+        ctx.fillText(String(yv), 18, yy+4);
+      });
+
+      if(!history.length){
+        ctx.fillStyle = "rgba(0,0,0,.55)";
+        ctx.font = "14px Arial";
+        ctx.fillText("Aún no hay historial suficiente.", padL+10, padT+22);
+        return;
+      }
+
+      const data = history.slice(Math.max(0, history.length-12));
+      const n = data.length;
+      const xStep = (W - padL - padR) / Math.max(1, (n-1));
+
+      function yFor(v){
+        return H-padB - (Number(v)/maxY)*(H-padB-padT);
+      }
+
+      ctx.strokeStyle = "rgba(142,36,170,.85)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      data.forEach((e,i)=>{
+        const x = padL + i*xStep;
+        const y = yFor(e.energy ?? 0);
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(0,164,255,.78)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      data.forEach((e,i)=>{
+        const x = padL + i*xStep;
+        const y = yFor(e.calm ?? 0);
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+
+      data.forEach((e,i)=>{
+        const x = padL + i*xStep;
+
+        let y = yFor(e.energy ?? 0);
+        ctx.fillStyle = "rgba(142,36,170,.20)";
+        ctx.beginPath(); ctx.arc(x,y,9,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = "rgba(142,36,170,.92)";
+        ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+
+        y = yFor(e.calm ?? 0);
+        ctx.fillStyle = "rgba(0,164,255,.18)";
+        ctx.beginPath(); ctx.arc(x,y,9,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = "rgba(0,164,255,.85)";
+        ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+      });
+
+      const first = String(data[0].fecha || "").slice(0, 5) || "Inicio";
+      const last  = String(data[data.length-1].fecha || "").slice(0, 5) || "Fin";
+      ctx.fillStyle = "rgba(0,0,0,.60)";
+      ctx.font = "12px Arial";
+      ctx.fillText(first, padL, H-16);
+      ctx.fillText(last, W-padR-ctx.measureText(last).width, H-16);
+
+      ctx.fillStyle = "rgba(0,0,0,.60)";
+      ctx.font = "12px Arial";
+      ctx.fillText("Energía (morado) · Calma (azul)", padL + 10, padT + 14);
+    }
+
+    function renderMood(){
+      const ultimo = getUltimo_M();
+      const hist = getHistorial_M();
+
+      const sinDatos = document.getElementById("m_sinDatos");
+      const kpis = document.getElementById("m_kpis");
+      const grid = document.getElementById("m_grid");
+
+      if(!ultimo){
+        sinDatos.style.display = "block";
+        kpis.style.display = "none";
+        grid.style.display = "none";
+
+        if(hist.length){
+          sinDatos.style.display = "none";
+          kpis.style.display = "block";
+          grid.style.display = "grid";
+
+          document.getElementById("m_kpiMood").textContent = "—";
+          document.getElementById("m_kpiEC").textContent = "—";
+          document.getElementById("m_kpiMeta").textContent = `Registros: ${hist.length}`;
+
+          const ul = document.getElementById("m_reco");
+          ul.innerHTML = "";
+          document.getElementById("m_tag").style.display = "none";
+
+          const c1 = document.getElementById("m_donut").getContext("2d");
+          c1.clearRect(0,0,document.getElementById("m_donut").width, document.getElementById("m_donut").height);
+
+          drawMoodLine(document.getElementById("m_line"), hist);
+        }
+        return;
+      }
+
+      sinDatos.style.display = "none";
+      kpis.style.display = "grid";
+      grid.style.display = "grid";
+
+      document.getElementById("m_kpiMood").textContent = moodLabel(ultimo.mood);
+      document.getElementById("m_kpiEC").textContent = `${Number(ultimo.energy)||0}/10 · ${Number(ultimo.calm)||0}/10`;
+      document.getElementById("m_kpiMeta").textContent = `Foco ${Number(ultimo.focus)||0}/5 · ${String(ultimo.fecha||"—")}`;
+
+      drawMoodDonut(document.getElementById("m_donut"), ultimo);
+
+      const e = Number(ultimo.energy)||0;
+      const c = Number(ultimo.calm)||0;
+      const f = Number(ultimo.focus)||3;
+      const tag = document.getElementById("m_tag");
+
+      let t = "";
+      if (e <= 3) t = "Foco: energía baja (recarga suave)";
+      else if (e >= 8 && c <= 4) t = "Foco: activación alta + calma baja (regulación)";
+      else if (c <= 3) t = "Foco: calma baja (bajar estímulos)";
+      else if (f <= 2) t = "Foco: concentración baja (bloques cortos)";
+      else t = "Foco: equilibrio general";
+
+      tag.style.display = "inline-block";
+      tag.textContent = t;
+
+      const ul = document.getElementById("m_reco");
+      ul.innerHTML = "";
+      recomendaciones_M(ultimo).forEach(r=>{
+        const li = document.createElement("li");
+        li.textContent = r;
+        ul.appendChild(li);
+      });
+
+      drawMoodLine(document.getElementById("m_line"), hist);
+    }
+
+    document.getElementById("btnRefrescarMood").addEventListener("click", renderMood);
+
+    document.getElementById("btnBorrarMood").addEventListener("click", () => {
+      const ok = confirm("¿Deseas borrar el ÚLTIMO registro del test de ánimo?");
+      if(!ok) return;
+      localStorage.removeItem(M_STORAGE_LAST);
+      renderMood();
+    });
+
+    document.getElementById("btnBorrarMoodHist").addEventListener("click", () => {
+      const ok = confirm("¿Deseas borrar TODO el historial del test de ánimo?");
+      if(!ok) return;
+      localStorage.removeItem(M_STORAGE_HIST);
+      renderMood();
+    });
+
+    /* ==========================================================
+       SECCIÓN 4: AUTOESTIMA (Rosenberg)
+    ========================================================== */
+    const R_STORAGE_LAST = "rosenberg_resultado";
+    const R_STORAGE_HIST = "rosenberg_historial";
+    const R_MAX_TOTAL = 40;
+
+    function interpretar_R(total){
+      if (total < 15) return "Autoestima baja (orientativo)";
+      if (total <= 25) return "Autoestima dentro de lo normal (orientativo)";
+      return "Autoestima alta (orientativo)";
+    }
+
+    function recomendaciones_R(total){
+      const nivel = interpretar_R(total);
+
+      if (nivel.startsWith("Autoestima baja")) return [
+        "Empieza con una meta pequeña diaria (5–10 min) y reconoce el avance, no la perfección.",
+        "Registra 3 cosas que hiciste bien hoy (aunque sean pequeñas).",
+        "Cambia “me salió mal” por “estoy aprendiendo” (lenguaje de crecimiento).",
+        "Evita compararte: compárate contigo (progreso semanal).",
+        "Si estas sensaciones son intensas o persistentes, busca orientación profesional."
+      ];
+
+      if (nivel.includes("normal")) return [
+        "Mantén hábitos protectores: sueño regular, pausas y actividad física suave.",
+        "Refuerza fortalezas: escribe 2 cualidades tuyas y cómo las usas en tu vida diaria.",
+        "Practica autocompasión: háblate como hablarías con un amigo.",
+        "Divide tareas en pasos pequeños y empieza por el primero."
+      ];
+
+      return [
+        "Buen nivel: conserva tus rutinas y relaciones que te fortalecen.",
+        "Sigue practicando autoconocimiento (¿qué te funciona cuando hay presión?).",
+        "Comparte apoyo: ayudar a otros también refuerza tu autoconfianza (sin sobrecargarte).",
+        "Equilibrio: descanso + actividad + tiempo personal."
+      ];
+    }
+
+    function getUltimo_R(){
+      const raw = localStorage.getItem(R_STORAGE_LAST);
+      if(!raw) return null;
+      try { return JSON.parse(raw); } catch { return null; }
+    }
+
+    function getHistorial_R(){
+      const raw = localStorage.getItem(R_STORAGE_HIST);
+      if(!raw) return [];
+      try{
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+
+    function drawDonut_R(canvas, total){
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      const W = canvas.width, H = canvas.height;
+      const cx = W/2, cy = H/2;
+      const r = Math.min(W,H)*0.33;
+      const thick = r*0.45;
+      const p = Math.max(0, Math.min(1, total/R_MAX_TOTAL));
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0,0,W,H);
+
+      ctx.lineWidth = thick;
+      ctx.strokeStyle = "rgba(0,0,0,.10)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI*2);
+      ctx.stroke();
+
+      const start = -Math.PI/2;
+      const end = start + p*(Math.PI*2);
+      const grad = ctx.createLinearGradient(cx-r,cy,cx+r,cy);
+      grad.addColorStop(0, "rgba(142,36,170,.90)");
+      grad.addColorStop(1, "rgba(106,27,154,.55)");
+      ctx.strokeStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, start, end);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(31,31,31,.88)";
+      ctx.font = "bold 34px Arial";
+      const t = String(total);
+      ctx.fillText(t, cx - ctx.measureText(t).width/2, cy + 10);
+
+      ctx.fillStyle = "rgba(0,0,0,.60)";
+      ctx.font = "14px Arial";
+      const s = "/ 40";
+      ctx.fillText(s, cx - ctx.measureText(s).width/2, cy + 34);
+
+      ctx.fillStyle = "rgba(106,27,154,.95)";
+      ctx.font = "bold 13px Arial";
+      const lvl = interpretar_R(total);
+      ctx.fillText(lvl, cx - ctx.measureText(lvl).width/2, cy - 30);
+    }
+
+    function drawLine_R(canvas, history){
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      const W = canvas.width, H = canvas.height;
+      const padL = 52, padR = 16, padT = 18, padB = 40;
+      const maxY = 40;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0,0,W,H);
+
+      ctx.strokeStyle = "rgba(0,0,0,.18)";
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, H-padB);
+      ctx.lineTo(W-padR, H-padB);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(0,0,0,.65)";
+      ctx.font = "12px Arial";
+      [0,10,20,30,40].forEach(yv=>{
+        const yy = H-padB - (yv/maxY)*(H-padB-padT);
+        ctx.strokeStyle = "rgba(0,0,0,.08)";
+        ctx.beginPath();
+        ctx.moveTo(padL, yy);
+        ctx.lineTo(W-padR, yy);
+        ctx.stroke();
+        ctx.fillText(String(yv), 18, yy+4);
+      });
+
+      if(!history.length){
+        ctx.fillStyle = "rgba(0,0,0,.55)";
+        ctx.font = "14px Arial";
+        ctx.fillText("Aún no hay historial suficiente.", padL+10, padT+22);
+        return;
+      }
+
+      const data = history.slice(Math.max(0, history.length-10));
+      const n = data.length;
+      const xStep = (W - padL - padR) / Math.max(1, (n-1));
+
+      ctx.strokeStyle = "rgba(142,36,170,.85)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      data.forEach((e,i)=>{
+        const x = padL + i*xStep;
+        const y = H-padB - (Number(e.puntuacion)/maxY)*(H-padB-padT);
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+
+      data.forEach((e,i)=>{
+        const x = padL + i*xStep;
+        const y = H-padB - (Number(e.puntuacion)/maxY)*(H-padB-padT);
+        ctx.fillStyle = "rgba(142,36,170,.20)";
+        ctx.beginPath(); ctx.arc(x,y,10,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = "rgba(142,36,170,.92)";
+        ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+      });
+
+      const first = String(data[0].fecha || "").slice(0, 5) || "Inicio";
+      const last  = String(data[data.length-1].fecha || "").slice(0, 5) || "Fin";
+      ctx.fillStyle = "rgba(0,0,0,.60)";
+      ctx.font = "12px Arial";
+      ctx.fillText(first, padL, H-16);
+      ctx.fillText(last, W-padR-ctx.measureText(last).width, H-16);
+    }
+
+    function renderRosenberg(){
+      const ultimo = getUltimo_R();
+      const hist = getHistorial_R();
+
+      const sinDatos = document.getElementById("r_sinDatos");
+      const kpis = document.getElementById("r_kpis");
+      const grid = document.getElementById("r_grid");
+
+      if(!ultimo){
+        sinDatos.style.display = "block";
+        kpis.style.display = "none";
+        grid.style.display = "none";
+
+        if(hist.length){
+          sinDatos.style.display = "none";
+          kpis.style.display = "block";
+          grid.style.display = "grid";
+
+          document.getElementById("r_kpiScore").textContent = "—";
+          document.getElementById("r_kpiLevel").textContent = "—";
+          document.getElementById("r_kpiDate").textContent = `Registros: ${hist.length}`;
+
+          document.getElementById("r_reco").innerHTML = "";
+          document.getElementById("r_tag").style.display = "none";
+
+          const ctx = document.getElementById("r_donut").getContext("2d");
+          ctx.clearRect(0,0,document.getElementById("r_donut").width, document.getElementById("r_donut").height);
+
+          drawLine_R(document.getElementById("r_line"), hist);
+        }
+        return;
+      }
+
+      sinDatos.style.display = "none";
+      kpis.style.display = "grid";
+      grid.style.display = "grid";
+
+      document.getElementById("r_kpiScore").textContent = `${Number(ultimo.puntuacion)||0} / 40`;
+      document.getElementById("r_kpiLevel").textContent = ultimo.interpretacion || interpretar_R(Number(ultimo.puntuacion)||0);
+      document.getElementById("r_kpiDate").textContent = String(ultimo.fecha || "—");
+
+      drawDonut_R(document.getElementById("r_donut"), Number(ultimo.puntuacion)||0);
+
+      const tag = document.getElementById("r_tag");
+      tag.style.display = "inline-block";
+      tag.textContent = `Nivel: ${ultimo.interpretacion || interpretar_R(Number(ultimo.puntuacion)||0)}`;
+
+      const ul = document.getElementById("r_reco");
+      ul.innerHTML = "";
+      recomendaciones_R(Number(ultimo.puntuacion)||0).forEach(t=>{
+        const li = document.createElement("li");
+        li.textContent = t;
+        ul.appendChild(li);
+      });
+
+      drawLine_R(document.getElementById("r_line"), hist);
+    }
+
+    document.getElementById("btnRefrescarR").addEventListener("click", renderRosenberg);
+
+    document.getElementById("btnBorrarR").addEventListener("click", () => {
+      const ok = confirm("¿Deseas borrar el ÚLTIMO resultado del test de autoestima?");
+      if(!ok) return;
+      localStorage.removeItem(R_STORAGE_LAST);
+      renderRosenberg();
+    });
+
+    document.getElementById("btnBorrarRHist").addEventListener("click", () => {
+      const ok = confirm("¿Deseas borrar TODO el historial del test de autoestima?");
+      if(!ok) return;
+      localStorage.removeItem(R_STORAGE_HIST);
+      renderRosenberg();
+    });
+	
+
+    // Inicial
+    window.addEventListener("DOMContentLoaded", () => {
+      render();
+      renderStress();
+      renderMood();
+      renderRosenberg();
+	      renderUser();
+    });
+  </script>
+</body>
+</html>

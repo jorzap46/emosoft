@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMOSOFT EDU-AI</title>
+  <style>
+    :root{
+      --purple:#9900cc;
+      --purple-2:#7a00a6;
+      --bg:#ffffff;
+      --text:#111;
+      --muted:#4a4a4a;
+      --card:#ffffff;
+      --shadow: 0 18px 50px rgba(0,0,0,.12);
+      --radius: 22px;
+    }
+
+    [data-theme="dark"]{
+      --bg:#0f0f12;
+      --text:#f4f4f6;
+      --muted:#c8c8d0;
+      --card:#17171c;
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+    }
+
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    body{
+      font-family: "Segoe UI", system-ui, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height:100vh;
+    }
+
+    .page{
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      position:relative;
+      overflow:hidden;
+      padding: 26px 16px 18px;
+    }
+
+    /* Curvas */
+    .wave{
+      position:absolute;
+      left:50%;
+      transform:translateX(-50%);
+      width: 140%;
+      height: 150px;
+      background: var(--purple);
+      border-radius: 0 0 80% 80%;
+      filter: drop-shadow(0 12px 18px rgba(0,0,0,.10));
+    }
+    .wave-top{ top:-95px; }
+    .wave-bottom{
+      bottom:-105px;
+      border-radius: 80% 80% 0 0;
+      background: var(--purple);
+    }
+
+    /* Tarjeta principal */
+    .card{
+      width:min(1100px, 100%);
+      margin: 82px auto 18px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 3.5vw, 34px);
+      display:grid;
+      grid-template-columns: 420px 1fr;
+      gap: clamp(16px, 3vw, 34px);
+      align-items:center;
+      position:relative;
+      z-index:1;
+      border: 1px solid rgba(153,0,204,.18);
+    }
+
+    /* Columna logo */
+    .brand{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+    .logo-box{
+      width: min(360px, 100%);
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      border: 3px solid rgba(153,0,204,.25);
+      background:
+        radial-gradient(circle at 30% 25%, rgba(153,0,204,.12), transparent 60%),
+        linear-gradient(180deg, rgba(153,0,204,.08), transparent);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 14px;
+      overflow:hidden;
+    }
+    .logo-box img{
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    /* Texto */
+    .title h1{
+      line-height: 1.02;
+      letter-spacing: .5px;
+    }
+    .t-main{
+      font-weight: 900;
+      font-size: clamp(32px, 4.2vw, 54px);
+    }
+    .t-sub{
+      font-weight: 900;
+      color: var(--purple);
+      font-size: clamp(22px, 3vw, 36px);
+    }
+
+    .subtitle{
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: clamp(14px, 1.6vw, 18px);
+      line-height: 1.5;
+    }
+
+    /* Botones */
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .btn{
+      border:0;
+      cursor:pointer;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 15px;
+      transition: transform .08s ease, box-shadow .2s ease, background .2s ease;
+      user-select:none;
+    }
+    .btn:active{ transform: scale(.98); }
+
+    .primary{
+      background: var(--purple);
+      color:#fff;
+      box-shadow: 0 10px 22px rgba(153,0,204,.28);
+    }
+    .primary:hover{ background: var(--purple-2); }
+
+    .ghost{
+      background: transparent;
+      color: var(--text);
+      border: 2px solid rgba(153,0,204,.35);
+    }
+    .ghost:hover{ background: rgba(153,0,204,.08); }
+
+    /* Aviso */
+    .notice{
+      margin-top: 14px;
+      min-height: 22px;
+      color: var(--purple);
+      font-weight: 700;
+    }
+
+    /* Footer */
+    .footer{
+      width:min(1100px, 100%);
+      margin: 0 auto;
+      padding: 10px 6px 0;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap: 12px;
+      z-index:1;
+    }
+    .link{
+      border:0;
+      background: transparent;
+      color: var(--text);
+      cursor:pointer;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+    .link:hover{ background: rgba(153,0,204,.10); }
+
+    /* Modal */
+    .modal{
+      position:fixed;
+      inset:0;
+      display:none;
+      z-index:50;
+    }
+    .modal.show{ display:block; }
+    .modal-backdrop{
+      position:absolute;
+      inset:0;
+      background: rgba(0,0,0,.45);
+    }
+    .modal-panel{
+      position:relative;
+      width:min(720px, 92vw);
+      margin: 12vh auto 0;
+      background: var(--card);
+      color: var(--text);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(153,0,204,.25);
+      overflow:hidden;
+    }
+    .modal-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding: 16px 18px;
+      background: linear-gradient(90deg, rgba(153,0,204,.12), transparent);
+    }
+    .modal-head h2{ font-size: 18px; }
+    .icon-btn{
+      border:0;
+      background: transparent;
+      cursor:pointer;
+      font-size: 18px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      color: var(--text);
+    }
+    .icon-btn:hover{ background: rgba(153,0,204,.10); }
+    .modal-body{
+      padding: 18px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .modal-body ul{
+      padding-left: 18px;
+      margin-bottom: 10px;
+    }
+    .modal-foot{
+      padding: 14px 18px 18px;
+      display:flex;
+      justify-content:flex-end;
+    }
+    .muted{ color: var(--muted); margin-top: 10px; }
+
+    /* Responsive */
+    @media (max-width: 860px){
+      .card{
+        grid-template-columns: 1fr;
+        margin-top: 70px;
+      }
+      .logo-box{
+        width: min(320px, 100%);
+        margin: 0 auto;
+      }
+      .content{ text-align:center; }
+      .actions{ justify-content:center; }
+      .footer{ flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page" id="appRoot">
+    <!-- Curvas moradas -->
+    <div class="wave wave-top" aria-hidden="true"></div>
+
+    <main class="card">
+      <section class="brand">
+        <div class="logo-box" role="img" aria-label="Logo EMOSOFT EDU-AI">
+          <!-- ✅ Pega aquí tu imagen: reemplaza el src por tu archivo real (logo.png) -->
+          <img id="logoImg" src="imagenes/logo01.png" alt="Logo EMOSOFT EDU-AI" onerror="this.style.display='none'; document.getElementById('fallbackLogo').style.display='grid';" />
+
+          <!-- Fallback si no existe logo.png -->
+          <div id="fallbackLogo" style="display:none; place-items:center; text-align:center; width:100%; height:100%; padding:18px; border-radius:12px; background:rgba(153,0,204,.06);">
+            <div>
+              <div style="font-weight:900; font-size:22px; color:var(--purple);">EMOSOFT</div>
+              <div style="font-weight:900; font-size:18px;">EDU-AI</div>
+              <div style="margin-top:10px; color:var(--muted); font-size:13px;">Coloca tu logo como <b>logo.png</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="content">
+        <header class="title">
+          <h1>
+            <span class="t-main">EMOSOFT</span><br />
+            <span class="t-sub">EDU-AI</span>
+          </h1>
+        </header>
+
+        <p class="subtitle">
+          App de acompañamiento emocional de entorno educativo<br />
+          basado en software.
+        </p>
+
+        <div class="actions">
+          <button class="btn primary" id="btnStart" onclick="irMenu();">Ingresar</button>
+          
+        </div>
+
+        <div class="notice" id="notice" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+
+   
+
+    <div class="wave wave-bottom" aria-hidden="true"></div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-label="Detalles">
+      <div class="modal-head">
+        <h2>Detalles del sistema</h2>
+        <button class="icon-btn" id="modalClose" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <ul>
+          <li>Interfaz enfocada en entorno educativo.</li>
+          <li>Diseño responsive (móvil / tablet / PC).</li>
+          <li>Listo para conectar formularios, paneles y alertas.</li>
+        </ul>
+        <p class="muted">
+          Consejo: guarda tu logo como <b>logo.png</b> en la misma carpeta que este archivo.
+        </p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" id="modalOk">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function irMenu()
+	{
+	   window.location='menu.html';
+	}
+  </script>
+</body>
+</html>

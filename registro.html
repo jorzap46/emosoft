@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Registro de Estudiantes</title>
+  <style>
+    :root{
+      --p:#9900cc;
+      --p2:#c266ff;
+      --pSoft:#f3e8ff;
+      --bg1:#9900cc;
+      --bg2:#f4e8ff;
+      --text:#1b1b1f;
+      --muted:#6b6b76;
+      --border:#ead7ff;
+      --white:#fff;
+      --shadow: 0 10px 30px rgba(20,10,40,.12);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:26px;
+    }
+    .wrap{width:min(980px,100%);}
+    .card{
+      background:rgba(255,255,255,.94);
+      border:1px solid rgba(255,255,255,.6);
+      box-shadow:var(--shadow);
+      border-radius:var(--radius);
+      overflow:hidden;
+    }
+    header{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding:18px 22px;
+      border-bottom:1px solid #f0e6ff;
+    }
+    h1{font-size:22px;margin:0;font-weight:800}
+    main{padding:18px 22px 22px}
+    .section-title{
+      font-size:11px;
+      letter-spacing:.16em;
+      font-weight:800;
+      color:var(--p);
+      margin:16px 0 10px;
+      text-transform:uppercase;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap:14px;
+    }
+    .field{grid-column: span 12;}
+    @media (min-width: 860px){
+      .span-6{grid-column: span 6;}
+      .span-4{grid-column: span 4;}
+      .span-3{grid-column: span 3;}
+      .span-5{grid-column: span 5;}
+      .span-7{grid-column: span 7;}
+    }
+
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin:0 0 6px;
+      font-weight:600;
+    }
+    .control{
+      position:relative;
+    }
+    input, select{
+      width:100%;
+      padding:12px 12px 12px 40px;
+      border:1px solid var(--border);
+      outline:none;
+      border-radius:12px;
+      background:#fff;
+      font-size:14px;
+      transition:.15s ease;
+    }
+    input:focus, select:focus{
+      border-color: rgba(153,0,204,.55);
+      box-shadow: 0 0 0 4px rgba(153,0,204,.10);
+    }
+    .icon{
+      position:absolute;
+      left:12px;
+      top:50%;
+      transform:translateY(-50%);
+      width:18px;height:18px;
+      opacity:.75;
+      fill: var(--p);
+      pointer-events:none;
+    }
+
+    .actions{
+      display:flex;
+      gap:12px;
+      justify-content:flex-end;
+      padding-top:16px;
+      border-top:1px solid #f0e6ff;
+      margin-top:18px;
+      flex-wrap:wrap;
+    }
+    button{
+      border:none;
+      padding:12px 16px;
+      border-radius:12px;
+      font-weight:700;
+      cursor:pointer;
+      font-size:14px;
+    }
+    .btn-secondary{
+      background:#f2f2f6;
+      color:#2c2c33;
+    }
+    .btn-primary{
+      background: linear-gradient(135deg, #7a00a3, #cc66ff);
+      color:white;
+      box-shadow: 0 12px 24px rgba(153,0,204,.22);
+    }
+    .toast{
+      margin-top:12px;
+      padding:10px 12px;
+      border-radius:12px;
+      background:rgba(153,0,204,.08);
+      border:1px solid rgba(153,0,204,.18);
+      color:#3a1450;
+      font-size:13px;
+      display:none;
+    }
+    .toast.show{display:block;}
+
+    /* Botón VOLVER */
+    .btn-volver {
+      display: inline-flex;
+      align-items: center;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      border-radius: 8px;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      transition: transform 0.15s ease;
+    }
+    .btn-volver .txt {
+      background: #9900cc;
+      color: white;
+      padding: 10px 16px;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    .btn-volver:hover { transform: scale(1.03); }
+    .btn-volver:active { transform: scale(0.97); }
+
+    .app-header { text-align: center; }
+    .fila-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      width: 100%;
+    }
+    .app-title {
+      font-size: 2rem;
+      font-weight: bold;
+      margin: 0;
+      text-decoration:underline;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card">
+      <header class="app-header">
+        <div class="fila-header">
+          <div class="app-title">EmoSoft</div>
+          <button class="btn-volver" onclick="history.back()">
+            <span class="txt">VOLVER</span>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <form id="studentForm" autocomplete="off">
+          <div class="section-title">Identificación</div>
+          <div class="grid">
+            <div class="field span-6">
+              <label for="dni">Número de Documento (DNI)</label>
+              <div class="control">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h16v16H4V4Zm2 4h7V6H6v2Zm0 4h12v-2H6v2Zm0 4h12v-2H6v2Z"/></svg>
+                <input id="dni" name="dni" type="text" placeholder="Ej: 12345678" maxlength="12" required />
+              </div>
+            </div>
+
+            <div class="field span-3">
+              <label for="sexo">Sexo</label>
+              <div class="control">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-1 9.9V14H9v2h2v2h2v-2h2v-2h-2v-2.1A5 5 0 0 0 12 2Zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"/></svg>
+                <select id="sexo" name="sexo" required>
+                  <option value="" selected>Selecciona</option>
+                  <option value="F">Femenino</option>
+                  <option value="M">Masculino</option>
+
+                </select>
+              </div>
+            </div>
+
+            <div class="field span-3">
+              <label for="fechaNacimiento">Fecha de Nacimiento</label>
+              <div class="control">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3v18H4V4h3V2Zm13 8H6v10h14V10Zm-2-4H6v2h12V6Z"/></svg>
+                <input id="fechaNacimiento" name="fechaNacimiento" type="date" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Datos personales</div>
+          <div class="grid">
+            <div class="field span-6">
+              <label for="nombres">Nombres</label>
+              <div class="control">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.418 0-8 2.239-8 5v1h16v-1c0-2.761-3.582-5-8-5Z"/></svg>
+                <input id="nombres" name="nombres" type="text" placeholder="Ej: Lorena" required />
+              </div>
+            </div>
+
+            <div class="field span-6">
+              <label for="apellidos">Apellidos</label>
+              <div class="control">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.418 0-8 2.239-8 5v1h16v-1c0-2.761-3.582-5-8-5Z"/></svg>
+                <input id="apellidos" name="apellidos" type="text" placeholder="Ej: Rios Sernaque" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Centro educativo</div>
+          <div class="grid">
+            <div class="field span-12">
+              <label for="centro">Centro Educativo</label>
+              <div class="control">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 9-4.909V17h2V9L12 3Zm-7 9v8h14v-8l-7 3.818L5 12Z"/></svg>
+                <input id="centro" name="centro" type="text" placeholder="Nombre del centro" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn-secondary" type="button" id="btnClear">Limpiar</button>
+            <button class="btn-primary" type="submit">Registrar Estudiante</button>
+          </div>
+
+          <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // ====== Config ======
+    const STORAGE_KEY = "students_v1";
+
+    // ====== Helpers ======
+    function getStudents() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveStudents(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function normalizeSpaces(s) {
+      return String(s).trim().replace(/\s+/g, " ");
+    }
+
+    // ====== Form ======
+    const form = document.getElementById("studentForm");
+    const btnClear = document.getElementById("btnClear");
+
+    btnClear.addEventListener("click", () => {
+      form.reset();
+      showToast("Formulario limpio.");
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const dni = normalizeSpaces(form.dni.value);
+      const sexo = form.sexo.value;
+      const fechaNacimiento = form.fechaNacimiento.value;
+      const nombres = normalizeSpaces(form.nombres.value);
+      const apellidos = normalizeSpaces(form.apellidos.value);
+      const centro = normalizeSpaces(form.centro.value);
+
+      if (dni.length < 6) return showToast("DNI demasiado corto.");
+      if (!sexo) return showToast("Selecciona el sexo.");
+      if (!fechaNacimiento) return showToast("Selecciona la fecha de nacimiento.");
+      if (!nombres || !apellidos || !centro) return showToast("Completa todos los campos.");
+
+      const students = getStudents();
+
+      const exists = students.some(s => String(s.dni).toLowerCase() === dni.toLowerCase());
+      if (exists) return showToast("Ya existe un estudiante con ese DNI.");
+
+      const newStudent = {
+        id: crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        dni,
+        sexo,
+        fechaNacimiento,
+        nombres,
+        apellidos,
+        centro,
+        createdAt: new Date().toISOString()
+      };
+
+      students.push(newStudent);
+      saveStudents(students);
+
+      form.reset();
+      showToast("Estudiante registrado: " + nombres);
+    });
+  </script>
+</body>
+</html>
